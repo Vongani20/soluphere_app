@@ -27,7 +27,7 @@ services:
     container_name: solusphere_app
     restart: always
     ports:
-      - "8080:8080"
+      - "2080:2080"  # CHANGED from 8080:8080 to 2080:2080
     depends_on:
       db:
         condition: service_healthy
@@ -42,9 +42,9 @@ services:
       - AWS_BUCKET_NAME=${AWS_BUCKET_NAME:-innovationform}
       - AWS_SECRET_NAME=${AWS_SECRET_NAME:-solusphere/prod}
       
-      # App Configuration
+      # App Configuration - CHANGED PORT TO 2080
       - GIN_MODE=${GIN_MODE:-release}
-      - PORT=8080
+      - PORT=2080  # Changed from 8080 to 2080
       - UPLOAD_DIR=/app/uploads
       
       # AWS Credentials (passed securely - never hardcode!)
