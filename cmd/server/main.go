@@ -119,7 +119,7 @@ func main() {
 
 	// CORS configuration
 	r.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{"http://localhost:5173", "http://localhost:3000"},
+		AllowOrigins:     []string{"http://localhost:5173", "http://localhost:3000", "http://localhost:2080"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"},
 		AllowHeaders:     []string{"Origin", "Authorization", "Content-Type", "X-Requested-With"},
 		ExposeHeaders:    []string{"Content-Length"},
@@ -186,13 +186,14 @@ func main() {
 			"aws_status":    "initialized",
 			"secrets_from":  "aws-secrets-manager",
 			"secret_name":   secretName,
+			"port":          2080,
 		})
 	})
 
-	// Start server
+	// Start server - CHANGED TO PORT 2080
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "8080"
+		port = "2080"  // Changed from 8080 to 2080
 	}
 
 	log.Printf("🚀 Server starting on port %s", port)
