@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: solusphere_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}  # From .env or environment
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-solusphere}
+      MYSQL_USER: ${MYSQL_USER:-solusphere_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql  # Optional init script
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  app:
+    build: .
+    container_name: solusphere_app
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Database connection (these are just for initial connection, secrets come from AWS)
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=${DB_NAME:-solusphere}
+      
+      # AWS Configuration
+      - AWS_REGION=${AWS_REGION:-eu-west-1}
+      - AWS_BUCKET_NAME=${AWS_BUCKET_NAME:-innovationform}
+      - AWS_SECRET_NAME=${AWS_SECRET_NAME:-solusphere/prod}
+      
+      # App Configuration
+      - GIN_MODE=${GIN_MODE:-release}
+      - PORT=8080
+      - UPLOAD_DIR=/app/uploads
+      
+      # AWS Credentials (passed securely - never hardcode!)
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      
+      # Optional: Use IAM Role instead of keys (if on AWS)
+      - AWS_SDK_LOAD_CONFIG=1
+      
+      # Feature flags
+      - USE_AWS_SECRETS_MANAGER=true
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - app-network
+    # Add AWS credentials volume if using local AWS config
+    # volumes:
+    #   - ~/.aws:/root/.aws:ro  # Mount AWS credentials for local testing
+
+volumes:
+  mysql_data:
+
+networks:
+  app-network:
+    driver: bridge
