@@ -1,1 +1,0 @@
-DROP TABLE IF EXISTS help_desk_tickets;
